@@ -75,3 +75,12 @@ Consumer actions:
 - Sync the pin and reinstall cleanly as usual, then verify installed bytes.
 - Fixtures that assert `version-mismatch`, a required `package.json`, world `supportedLocales` or `schemaVersion: "1.0"` must be updated. Fixtures may keep old manifests; they are still accepted.
 - Run `collect:local` (or the local collection test) to confirm packages written to the current contract are indexed. No API, storage, schema or migration change is involved; snapshots and D1 data do not need rebuilding. A world entry's `locales` and `pluginPreset` can change at the next collection when its files and the old fields disagree.
+
+## Shared UI typography and layout alignment (0.3.4)
+
+The shared directory UI adds CJK sans-serif and monospace fallback stacks, aligns header and sidebar rails onto a shared 24px grid, cleans up duplicate `.sidebar-bottom` styles and `.brand-mark` vertical centering, fixes mobile `.package-row` / `.row-open` alignment, and left-aligns dialog headers with looser title line-height.
+
+Consumer actions:
+
+- Sync the pin, refresh lockfiles, reinstall cleanly, and verify installed bytes.
+- Rebuild each site and run its browser acceptance suite (`test:site` / `test:ui`). No API, schema, manifest, or storage changes are involved.

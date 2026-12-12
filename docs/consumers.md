@@ -84,3 +84,12 @@ Consumer actions:
 
 - Sync the pin, refresh lockfiles, reinstall cleanly, and verify installed bytes.
 - Rebuild each site and run its browser acceptance suite (`test:site` / `test:ui`). No API, schema, manifest, or storage changes are involved.
+
+## Restoring downloads after unarchiving (0.3.5)
+
+Pin the kit in the Worker and both directory sites, refresh their lockfiles and
+verify the installed files. In the Worker, use `revisionStatus(revision, current)`
+from `@covel/catalog-kit/core` for version history and for the entry sent to the
+packager. Keep the archived-repository, conflict and policy checks in place.
+The Node service and shared update selector already apply this rule. No ledger
+migration or client protocol change is needed.

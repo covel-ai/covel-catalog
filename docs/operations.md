@@ -18,6 +18,8 @@ The ledger separates observed refs/commit SHAs, package revisions and ZIP artifa
 
 Development snapshots can reuse a declared version with different content. Formal versions cannot silently change content or move tags: conflicts are recorded and the original revision is retained. A new commit with unchanged package files adds a source observation, not a package update. SemVer build metadata does not make a higher version. Package path moves create different identities.
 
+After unarchiving, publish a fresh snapshot. An indexed observation of the same revision restores its download and update eligibility. The ledger keeps the original commit. Existing withdrawal rules still apply.
+
 Only positively bound tags become formal observations: root single-package repositories use `v<version>` or `<version>`; subpackages use `<id>/v<version>` or `<path>/v<version>`. An unrelated repository tag cannot release every package. Tags are an observed set, not a claim of complete Git history. Package publication dates remain unknown without package-specific evidence; the UI uses first-indexed/content-change time instead of repository activity.
 
 Downloads contain the selected package at ZIP root. The gateway verifies current public repository identity, exact commit, tree and blob hashes, import layout, portable paths and size limits. It rejects symlinks/submodules and never executes builds or third-party code. Limits: 2,000 files, 200 MiB uncompressed, 20 MiB ZIP. Artifact cache identity includes repo ID, kind, path, commit and packager version. Artifacts are immutable and private; no public object URL bypasses policy.

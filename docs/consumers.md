@@ -93,3 +93,16 @@ from `@covel/catalog-kit/core` for version history and for the entry sent to the
 packager. Keep the archived-repository, conflict and policy checks in place.
 The Node service and shared update selector already apply this rule. No ledger
 migration or client protocol change is needed.
+
+## World Content v2 package layout (0.3.6)
+
+The worlds adapter and download packager now support Covel's World Content v2 package layout while keeping backward compatibility with older community world packages:
+
+- `findWorlds` excludes v2 overlay manifests under `locales/<locale>/world.yaml` so locale overlays are never indexed as separate worlds.
+- `worldLocales` and `extractWorlds` discover editions and translated display metadata (`name`, `summary`) from v2 `locales/<locale>/world.yaml` / `locales/<locale>/WORLD.md` as well as legacy sibling `world.<locale>.yaml` / `WORLD.<locale>.md` files (preferring v2 paths when both exist).
+- `validateWorldPackage` validates v2 `assets/manifest.yaml` asset paths inside the archive alongside `cover`, `themeMusic`, and legacy `worldData` descriptors.
+
+Consumer actions:
+
+- Sync the kit pin in the Worker and both directory sites, refresh lockfiles, reinstall cleanly, and verify installed bytes match `vendor/catalog-kit`.
+- In `covel-worlds`, update example worlds and local layout checks (`scripts/check-worlds.mjs`) to World Content v2 (`schemaVersion: 2`, `locales/<locale>/...`, `content/`). No catalog API, storage schema, or D1 migration is required.

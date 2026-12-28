@@ -52,7 +52,7 @@ Keep `repository` pointing to the current directory's source and `guideUrl` to i
 
 The contribution section and listing dialog share the same three steps: publish a public repository with valid package files; add either singular or plural Topic for the directory kind; wait for collection and metadata checks. Incomplete metadata remains pending. Each package in a multi-package repository has its own listing. Registration does not require a directory PR. This release changes discovery guidance and project navigation, not package installation or download protocols.
 
-## Current Covel manifest contract (0.3.3)
+## Legacy manifest contract (0.3.3 — superseded by 0.4.0)
 
 Covel 0.0.52 dropped manifest fields that only repeated a default. The adapters and the download validator now derive them as Covel does instead of rejecting packages that leave them out:
 
@@ -93,3 +93,19 @@ from `@covel/catalog-kit/core` for version history and for the entry sent to the
 packager. Keep the archived-repository, conflict and policy checks in place.
 The Node service and shared update selector already apply this rule. No ledger
 migration or client protocol change is needed.
+
+## Covel 0.1+ pack contract cutover (0.4.0)
+
+Adapters and download validators now target the Covel 0.1+ pack contract exclusively (`plugin.json` + `index.ts` QuickJS plugins, `world.json` worlds/extensions, optional paired `theme.json` + `theme.css`). Legacy `PLUGIN.md` and `world.yaml` / `WORLD.md` manifests are no longer indexed or packaged.
+
+- `entrySchema` adds optional `github` and `ref` fields (emitted on every `indexed` entry alongside `path`) so Covel's built-in pack installer (`cli/pack.ts install <catalog-url> --entry <id|key>` and **Settings → Packs**) can consume `/v1/catalog` or static `/catalog.json` directly.
+- Download limits match Covel `0.1+` (`500` files, `10 MiB` per file, `25 MiB` unpacked, `20 MiB` compressed ZIP, and `1,000,000` bytes combined for QuickJS plugin code and `texts/`). Download validators check every root manifest present (`world.json`, `plugin.json`, `theme.json` + `theme.css`) so mixed demo packs remain allowed while broken companion manifests are rejected.
+- `PACKAGER_VERSION` bumps to `covel-zip-v2` and world ZIP downloads use stable `<world-id>.zip` filenames so extensions referencing `extends: "<world-id>"` resolve cleanly after ZIP import.
+- Collector checkpoints bump to `protocol: 2` so in-flight pre-0.4.0 collection and release checkpoints invalidate automatically on upgrade.
+- Short locale keys (`en`, `zh`) in `plugin.json` / `world.json` normalize to `en-US` / `zh-CN` for directory UI filtering and localized display.
+
+Consumer actions:
+
+- Sync the pin, refresh lockfiles, reinstall cleanly, and verify installed bytes.
+- Migrate official plugins/examples to `plugin.json` + `index.ts` (QuickJS sandbox, no Node/HTTP APIs) and official worlds to `world.json` + referenced local files, validating every pack against Covel's `node cli/pack.ts check`.
+- Update consumer adapter tests, runner fixtures, and authoring docs/skills to use `plugin.json` and `world.json`. No SQLite or D1 schema migration is required.

@@ -109,3 +109,27 @@ Consumer actions:
 - Sync the pin, refresh lockfiles, reinstall cleanly, and verify installed bytes.
 - Migrate official plugins/examples to `plugin.json` + `index.ts` (QuickJS sandbox, no Node/HTTP APIs) and official worlds to `world.json` + referenced local files, validating every pack against Covel's `node cli/pack.ts check`.
 - Update consumer adapter tests, runner fixtures, and authoring docs/skills to use `plugin.json` and `world.json`. No SQLite or D1 schema migration is required.
+
+## Large-blob packaging, resumable reconciliation, bundled world plugins and revision revalidation (0.4.1)
+
+Reliability and validation fixes across the shared packager, collector, ledger core, adapters and UI:
+
+- **Large Git blobs**: `packager.mjs` replaces its backtracking Base64 regular expression with a linear non-backtracking alphabet, padding and canonical decoding check, fixing `RangeError: Maximum call stack size exceeded` on valid 4–10 MiB blobs while preserving byte-size and Git SHA-1/SHA-256 object verification.
+- **Pending revision revalidation**: `revisionStatus(revision, current)` in `core.mjs` extends revalidation projection from `archived` to eligible non-conflicted `pending` revisions when the current snapshot indexes the exact same revision ID (for example, adding a repository `LICENSE` without touching a subpackage tree), keeping immutable source commits and release evidence intact.
+- **Resumable final reconciliation**: `collectCatalog` checkpoints membership reconciliation progress inside the existing round checkpoint with explicit freshness bounds (`reconcileMaxAgeMs`, default 6 hours), preventing starvation under bounded per-run API budgets (such as 850 requests at 850+ repositories) while still revalidating live membership before retrying a failed publication.
+- **Independent bundled world plugins**: `adapters/worlds.mjs` (`partitionWorldPlugins`) and `validateWorldPackage` partition root companion plugins and immediate `plugins/<dir>/` child plugins so each child is validated independently for required files (`plugin.json`, `index.ts`), unique IDs and its own 1,000,000-byte QuickJS sandbox budget.
+- **Bounded version history & UI**: `CatalogStore.versions` guarantees the active `current.revisionId` is included within the 200-item bounded response even after 201+ revisions and a branch revert to an older revision, adds the `observations_revision` index matching D1, and `ui/catalog-app.tsx` guards selection and download state against missing or reverted current revisions.
+- **Adapter cleanup & unused dependency removal**: Shared locale normalization and localized-map parsing move to `adapters/locale.mjs` (preserving all adapter exports) and the unused `yaml` dependency is removed from `@covel/catalog-kit`.
+
+Consumer actions:
+
+- **`covel-catalog-cloudflare`**:
+  - Sync the `0.4.1` pin, refresh `package-lock.json` (`npm install --package-lock-only` / `npm ci --ignore-scripts`), and verify installed bytes match `vendor/catalog-kit`.
+  - Update `src/store.mjs` `versions()` to guarantee the active `current.revisionId` is included within its 200-item bounded result (and project `license ?? current.license` for revalidated current revisions) so Workers/D1 matches `CatalogStore`. `revision()` and `versions()` already call `revisionStatus(revision, current)` and pick up pending-revision revalidation automatically.
+  - No D1 migration is required (`observations_revision` already exists in `0001_catalog.sql`). Run `npm run check:vendor`, `npm run test:kit`, `npm run build` and `npm test`.
+- **`covel-plugins`**:
+  - Sync the `0.4.1` pin, refresh `pnpm-lock.yaml` with a clean `pnpm install`, and verify installed bytes.
+  - Rebuild the site and run `pnpm check`, `pnpm test`, `pnpm test:catalog`, `pnpm build:site` and `pnpm test:site`.
+- **`covel-worlds`**:
+  - Sync the `0.4.1` pin, refresh `package-lock.json` and reinstall cleanly (`npm ci`), and verify installed bytes.
+  - Confirm bundled world plugins under `worlds/*/plugins/*/` pass both `validateWorldPackage` and `extractWorlds`, then run `npm test`, `npm run build` and `npm run test:ui`.
